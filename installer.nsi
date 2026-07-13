@@ -16,6 +16,9 @@
 ; build_installer.bat helper reads the true version from core/version.py
 ; and passes it automatically.
 ;
+; The installer deploys to the user's Desktop by default.  No admin
+; privileges are required — the user may change the directory during setup.
+;
 
 !define /ifndef VERSION "1.0.0"
 !define APP_NAME "GridLens"
@@ -25,8 +28,8 @@
 
 Name "${APP_NAME} v${VERSION}"
 OutFile "dist\${SETUP_NAME}"
-InstallDir "$PROGRAMFILES\${APP_NAME}"
-RequestExecutionLevel admin
+InstallDir "$DESKTOP\${APP_NAME}"
+RequestExecutionLevel user
 
 ; ── Interface settings ──────────────────────────────────────────────────────
 
@@ -37,7 +40,7 @@ RequestExecutionLevel admin
 !define MUI_ICON "assets\icon.ico"
 !define MUI_UNICON "assets\icon.ico"
 !define MUI_WELCOMEPAGE_TITLE "Welcome to ${APP_NAME} v${VERSION} Setup"
-!define MUI_WELCOMEPAGE_TEXT "This wizard will install ${APP_NAME} v${VERSION} on your computer.$\r$\n$\r$\n${APP_NAME} is an AI-powered desktop application that converts photographs and scanned documents into structured spreadsheets."
+!define MUI_WELCOMEPAGE_TEXT "This wizard will install ${APP_NAME} v${VERSION} on your computer.$\r$\n$\r$\n${APP_NAME} is an AI-powered desktop application that converts photographs and scanned documents into structured spreadsheets.$\r$\n$\r$\nThe application will be installed to your Desktop by default. You may change the install location on the next page."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE_NAME}"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME} v${VERSION}"
 
@@ -60,7 +63,7 @@ RequestExecutionLevel admin
 Section "Install ${APP_NAME}" SecMain
     SetOutPath "$INSTDIR"
 
-    ; Main executable
+    ; Main executable (the freshly built, updated exe from dist/)
     File "dist\${EXE_NAME}"
 
     ; Application icon
@@ -70,26 +73,26 @@ Section "Install ${APP_NAME}" SecMain
     File /nonfatal ".env.example"
 
     ; Write version info to registry for display in Apps & Features
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "DisplayName" "${APP_NAME}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "DisplayVersion" "${VERSION}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "Publisher" "${PUBLISHER}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "DisplayIcon" "$INSTDIR\icon.ico"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "UninstallString" "$INSTDIR\uninstall.exe"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "InstallLocation" "$INSTDIR"
-    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "NoModify" 1
-    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "NoRepair" 1
 
     ; Estimate size
     ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
-    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" \
         "EstimatedSize" "$0"
 
     ; Start Menu shortcut
@@ -124,5 +127,5 @@ Section "Uninstall"
     RmDir "$INSTDIR"
 
     ; Remove registry entries
-    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 SectionEnd

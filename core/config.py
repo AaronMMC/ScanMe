@@ -62,6 +62,7 @@ def load_config() -> dict:
         "AUTO_FALLBACK":      os.getenv("AUTO_FALLBACK", "true").lower() == "true",
         "CUSTOM_SCHEMA":      os.getenv("CUSTOM_SCHEMA", ""),
         "custom_providers":   custom,
+        "TERMS_ACCEPTED":     os.getenv("TERMS_ACCEPTED", "false").lower() == "true",
     }
 
 
@@ -103,4 +104,12 @@ def set_active_profile(idx: int) -> None:
     env_path = get_env_path()
     _ensure(env_path)
     set_key(str(env_path), "ACTIVE_CLAUDE_PROFILE", str(idx))
+    load_dotenv(str(env_path), override=True)
+
+
+def set_terms_accepted() -> None:
+    """Mark Terms & Privacy as accepted in the .env file."""
+    env_path = get_env_path()
+    _ensure(env_path)
+    set_key(str(env_path), "TERMS_ACCEPTED", "true")
     load_dotenv(str(env_path), override=True)

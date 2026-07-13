@@ -93,12 +93,14 @@ def main():
         has_claude = cfg.get("active_profile") and cfg.get("active_profile", {}).get("key")
         has_api_key = has_claude or cfg.get("GROQ_API_KEY") or cfg.get("GEMINI_API_KEY")
         
-        if not has_api_key:
+        if not has_api_key or not cfg.get("TERMS_ACCEPTED"):
             from ui.first_run_wizard import FirstRunWizard
             from PyQt6.QtWidgets import QDialog
-            wizard = FirstRunWizard()
+            wizard = FirstRunWizard(terms_already_accepted=cfg.get("TERMS_ACCEPTED", False))
             if wizard.exec() == QDialog.DialogCode.Accepted and wizard.should_proceed:
-                from core.config import save_config
+                from core.config import save_config, set_terms_accepted
+                if not cfg.get("TERMS_ACCEPTED"):
+                    set_terms_accepted()
                 save_config(
                     claude_profiles=cfg.get("all_profiles", []),
                     active_claude_profile=cfg.get("active_profile_idx", 0),

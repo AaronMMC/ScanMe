@@ -18,3 +18,14 @@ All notable changes to the GridLens project will be documented in this file.
 - Added `build_installer.bat` to automate building the NSIS installer from the spec.
 - Updated `build.bat` / `build.ps1` to use the spec file for consistent builds.
 - Added module-level docstrings to every Python source file and build script.
+- Added `LICENSE` (MIT License) for the repository.
+- Added `SECURITY.md` with vulnerability reporting guidelines and user security best practices.
+- Added `PRIVACY.md` with full data handling policy covering all AI backends (Claude, Gemini, Groq, Ollama).
+- Added `TERMS.md` with comprehensive terms and conditions covering app usage, API costs, data accuracy, and liability.
+- Added `CONTRIBUTING.md` with guidelines for reporting bugs, suggesting features, and submitting changes.
+- Added `CODE_OF_CONDUCT.md` adapted from the Contributor Covenant.
+- Added first-run Terms & Privacy acceptance step in the setup wizard with checkboxes and links to full policy documents.
+- Added `TERMS_ACCEPTED` config flag in `.env` to persist acceptance state across launches.
+- Updated NSIS installer to install to the user's Desktop by default (no admin privileges required).
+- Updated NSIS installer to use `HKCU` registry hive instead of `HKLM` for proper per-user installation.
+- Fixed `.env.example` header to reference "GridLens" instead of the old "SpreadsheetScanner" name.
